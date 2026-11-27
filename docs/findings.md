@@ -24,6 +24,8 @@ Intel i7-3770K (no AVX2), gamescope 3.17.0, display 2560x1440 at 120 Hz over HDM
 - Autostart with a game, the new panel layout and confirmations, and clip delete in Gaming Mode on a controller.
 - `install-arch.sh`, the Arch package, and `decky-replay-clips-setup` on a clean machine.
 - Screens other than 2560x1440, refresh rates other than 120 Hz, HDR, rotated or multiple screens.
+- The 4096 pixel cap, 90 and 144 fps recording, and the square-root bitrate scaling (the sizing arithmetic was
+  checked, not the output).
 - Non-Steam shortcuts and Flatpak Steam (the library lookup was extended but not run).
 - Where the recorder keeps its disk buffer, and its effect on SSD wear.
 

@@ -89,12 +89,15 @@ not Steam games are named `Replay - ...`.
 - The size comes from your screen. Resolution options are Same as screen, 1440p, 1080p and 720p, and they
   are maximums: the plugin never upscales, so on a 720p screen every option records at 720p. The aspect
   ratio is kept.
-- Bitrate follows the pixel count. The presets are for 1440p; 1080p uses 56 %, 720p about 25 %, with a
-  2 Mbps floor.
-- Frame rate can be 30, 60 or 120. It cannot exceed what the game and screen produce.
+- Bitrate follows the pixel count and, more gently, the frame rate. The presets are for 1440p at 60 fps;
+  1080p uses 56 %, 720p about 25 %, 120 fps about 1.4 times, with a 2 Mbps floor.
+- Frame rate can be 30, 60, 90, 120 or 144. It cannot exceed what the game and screen produce, so pick a
+  value at or below your refresh rate.
+- The size is capped at 4096 pixels on the longest side (the H.264 limit), keeping the aspect ratio, so
+  a 5120x1440 screen records at 4096x1152.
 - Only the first screen the recorder lists is captured. In Gaming Mode there is one (gamescope).
-- Known gaps: 90 and 144 Hz and handheld refresh modes are not offered, bitrate does not scale with frame
-  rate, very wide screens may exceed the H.264 width limit, and HDR is not handled.
+- Known gaps: the 40, 45 and 50 Hz handheld modes and 165 or 240 Hz screens are not offered, HDR is not
+  handled, and the 4096 limit is from memory and untested.
 - Stats use NVIDIA's NVML. On AMD or Intel they are skipped and the recorder uses its own hardware encoder
   (untested).
 

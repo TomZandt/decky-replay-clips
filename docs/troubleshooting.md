@@ -15,7 +15,7 @@ Findings from setting this up on NVIDIA (GTX 10-series, legacy 580xx driver) wit
 | `gsr_window_wayland_init failed: failed to connect to the Wayland server` | the Decky service has no session environment, so the recorder cannot find gamescope's socket | fixed in the plugin: it sets `WAYLAND_DISPLAY=gamescope-N` (ADR 0009) |
 | Recording never auto-starts in Gaming Mode | the gamescope process is named `gamescope-wl` on some setups, or no Steam game is running | the plugin matches both names and starts with the game (ADR 0007, 0009) |
 | A recording at a smaller size than requested | the recorder keeps the screen's aspect ratio and fits the request inside it | expected (ADR 0008) |
-| Recording fails on a very wide screen (about 4096 px or more) | NVENC H.264 width limit (from memory, untested) | pick 1440p, 1080p or 720p (the width follows the screen shape) |
+| Very wide or very high resolution screen | NVENC H.264 limit of about 4096 pixels (from memory, untested) | the plugin caps the size at 4096 on the longest side; report it if recording still fails |
 | Colours look washed out on an HDR screen | HDR is not handled | turn HDR off while recording; not supported |
 | The disk fills up | clips are never deleted by default | set "Delete oldest clips over" (ADR 0010) |
 
