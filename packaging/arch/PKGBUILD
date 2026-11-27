@@ -12,8 +12,8 @@ install=decky-replay-clips.install
 source=("$pkgname-$pkgver.zip::$url/releases/download/v$pkgver/Replay-Clips.zip"
         'decky-replay-clips-setup')
 noextract=("$pkgname-$pkgver.zip")
-# Run `updpkgsums` after the release exists to fill in the real checksums.
-sha256sums=('SKIP' 'SKIP')
+sha256sums=('539f7c5ec47c158efbec213ababfa65e4af55389bc933b918f5b53af1b7ae77e'
+            '46acb6c6a8b61364e8439cb5e1444ea7dca6037d4e6ba65e1ab89d4d202a4ac5')
 
 package() {
   install -dm755 "$pkgdir/usr/share/$pkgname"
