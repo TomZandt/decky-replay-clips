@@ -51,6 +51,8 @@ RESOLUTIONS = {"native": None, "1440p": 1440, "1080p": 1080, "720p": 720}
 BITRATE_REF_PIXELS = 2560 * 1440  # the presets below are for this size
 MIN_KBPS = 2000
 FPS_OPTIONS = [30, 60, 120]
+STORAGE_OPTIONS = ["ram", "disk"]       # where the replay buffer lives
+CLIP_LIMITS_GB = [0, 5, 10, 20, 50, 100]  # 0 = never delete clips
 # Steam-like presets, kbps at 1440p. 1080p is scaled down.
 BITRATES = {"low": 8000, "medium": 12000, "high": 16000, "ultra": 22000}
 MINUTES = [1, 3, 5, 10, 15, 30, 60]
@@ -62,6 +64,8 @@ DEFAULTS = {
     "fps": 60,
     "quality": "high",
     "stats_with_clips": False,
+    "storage": "ram",
+    "max_clips_gb": 0,
 }
 
 
@@ -156,6 +160,62 @@ class _Nvml:
             "enc_fps": str(sess.avg_fps) if sess else "",
             "enc_lat_us": str(sess.avg_latency) if sess else "",
         }
+
+
+def _clip_files() -> list:
+    """(path, size, mtime) of the clips and stats files directly inside OUT_DIR."""
+    out = []
+    try:
+        for e in os.scandir(OUT_DIR):
+            if e.is_file(follow_symlinks=False) and e.name.endswith((".mp4", ".stats.csv")):
+                st = e.stat()
+                out.append((e.path, st.st_size, st.st_mtime))
+    except OSError:
+        pass
+    return out
+
+
+def _clip_usage() -> dict:
+    files = _clip_files()
+    return {"count": sum(1 for f in files if f[0].endswith(".mp4")),
+            "bytes": sum(f[1] for f in files)}
+
+
+def _prune_clips(limit_gb: int, keep: str = "") -> int:
+    if not limit_gb:
+        return 0
+    removed = _prune_to(limit_gb * 1024 ** 3, keep)
+    if removed:
+        decky.logger.info(f"clip limit {limit_gb} GB: removed {removed} old file(s)")
+    return removed
+
+
+def _prune_to(limit: int, keep: str = "") -> int:
+    """Delete the oldest clips until the folder is under `limit` bytes. A clip and its
+    .stats.csv go together. Only touches *.mp4 and *.stats.csv directly inside OUT_DIR,
+    and never `keep`. Returns the number of files removed."""
+    groups = {}  # base name -> [files, bytes, newest mtime]
+    for path, size, mtime in _clip_files():
+        base = path[:-len(".stats.csv")] if path.endswith(".stats.csv") else os.path.splitext(path)[0]
+        g = groups.setdefault(base, [[], 0, 0.0])
+        g[0].append(path)
+        g[1] += size
+        g[2] = max(g[2], mtime)
+    total = sum(g[1] for g in groups.values())
+    removed = 0
+    for base, (paths, size, _) in sorted(groups.items(), key=lambda kv: kv[1][2]):
+        if total <= limit:
+            break
+        if keep and base == os.path.splitext(keep)[0]:
+            continue
+        for p in paths:
+            try:
+                os.remove(p)
+                removed += 1
+            except OSError:
+                pass
+        total -= size
+    return removed
 
 
 class Plugin:
@@ -256,7 +316,8 @@ class Plugin:
         return cmd + [
             "-k", "h264", "-c", "mp4",
             "-bm", "cbr", "-q", str(kbps), "-cursor", "no",
-            "-r", str(int(c["minutes"]) * 60), "-a", "default_output",
+            "-r", str(int(c["minutes"]) * 60), "-replay-storage", c["storage"],
+            "-a", "default_output",
             "-sc", SAVE_HOOK, "-o", OUT_DIR,
         ]
 
@@ -305,13 +366,42 @@ class Plugin:
             "error": self.last_error,
             "gamescope": self._gamescope_up(),
             "stats": self.stats if self._running() else {},
+            "clips": await asyncio.to_thread(_clip_usage),
             "options": {
+                "storage": STORAGE_OPTIONS,
+                "clip_limits_gb": CLIP_LIMITS_GB,
                 "minutes": MINUTES,
                 "resolutions": list(RESOLUTIONS),
                 "fps": FPS_OPTIONS,
                 "qualities": list(BITRATES),
+                "bitrates_kbps": BITRATES,
             },
         }
+
+    async def get_clips(self, limit: int = 12) -> list:
+        """Newest clips first: name, size in bytes, modified time."""
+        def scan():
+            rows = [(os.path.basename(p), sz, mt) for p, sz, mt in _clip_files() if p.endswith(".mp4")]
+            rows.sort(key=lambda r: r[2], reverse=True)
+            return [{"name": n, "size": sz, "mtime": mt} for n, sz, mt in rows[:max(1, min(int(limit), 50))]]
+        return await asyncio.to_thread(scan)
+
+    async def delete_clip(self, name: str) -> bool:
+        """Delete one clip and its stats file. Only plain *.mp4 names inside the clips folder."""
+        if not isinstance(name, str) or name != os.path.basename(name) or not name.endswith(".mp4"):
+            return False
+        path = os.path.join(OUT_DIR, name)
+        if not os.path.isfile(path) or os.path.islink(path):
+            return False
+        try:
+            os.remove(path)
+            stats = os.path.splitext(path)[0] + ".stats.csv"
+            if os.path.isfile(stats):
+                os.remove(stats)
+            return True
+        except OSError as e:
+            decky.logger.error(f"delete clip failed: {e}")
+            return False
 
     async def start(self) -> bool:
         self.manual_stop = False
@@ -361,9 +451,14 @@ class Plugin:
     async def set_config(self, key: str, value) -> dict:
         if key not in DEFAULTS:
             return self.config
+        allowed = {"storage": STORAGE_OPTIONS, "max_clips_gb": CLIP_LIMITS_GB,
+                   "resolution": list(RESOLUTIONS), "fps": FPS_OPTIONS,
+                   "quality": list(BITRATES), "minutes": MINUTES}.get(key)
+        if allowed is not None and value not in allowed:
+            return self.config
         self.config[key] = value
         self._save_cfg()
-        if key not in ("auto_start", "stats_with_clips") and self._running():
+        if key not in ("auto_start", "stats_with_clips", "max_clips_gb") and self._running():
             # settings apply on restart; the buffer is cleared
             await asyncio.to_thread(self._stop, False)
             await asyncio.to_thread(self._start, False)
@@ -463,6 +558,7 @@ class Plugin:
                 if os.stat(marker).st_mtime > before:
                     clip = open(marker).read().strip()
                     if clip and os.path.exists(clip):
+                        await asyncio.to_thread(_prune_clips, int(self.config["max_clips_gb"]), clip)
                         return clip
             except OSError:
                 pass
