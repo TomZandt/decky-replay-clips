@@ -78,6 +78,7 @@ This plugin stands on other people's work:
 
 BSD 3-Clause, see [LICENSE](LICENSE). Third-party software keeps its own licenses.
 
-## Changelog
+## Contributing and versions
 
-See [CHANGELOG.md](CHANGELOG.md).
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and releases follow
+[Semantic Versioning](https://semver.org/); see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).

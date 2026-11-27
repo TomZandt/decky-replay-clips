@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Contributing guide with Conventional Commits and Semantic Versioning rules, and a `commit-msg` hook that enforces them.
+
 ## [0.1.0] - 2026-11-27
 
 First public release (experimental).
@@ -31,3 +36,6 @@ First public release (experimental).
 - Records the whole screen (Steam UI, menus, toasts), not only the game.
 - No controller button shortcut for saving yet; use the panel.
 - Non-Steam shortcuts are named `Replay - ...`.
+
+[Unreleased]: https://github.com/TomZandt/decky-replay-clips/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/TomZandt/decky-replay-clips/releases/tag/v0.1.0
