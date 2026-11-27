@@ -1,6 +1,7 @@
 import asyncio
 import collections
 import ctypes
+import glob
 import json
 import os
 import signal
@@ -55,8 +56,27 @@ DEFAULTS = {
 }
 
 
+def _game_running() -> bool:
+    """True while a Steam game process (non-zero SteamGameId/SteamAppId) exists."""
+    pat = re.compile(rb"Steam(?:GameId|AppId)=([1-9]\d*)(?:\0|$)")
+    for env in glob.glob("/proc/[0-9]*/environ"):
+        try:
+            with open(env, "rb") as f:
+                if pat.search(f.read()):
+                    return True
+        except OSError:
+            continue
+    return False
+
+
 def _uid() -> int:
     return os.stat(decky.DECKY_USER_HOME).st_uid
+
+
+def _gamescope_running() -> bool:
+    # the process may be called "gamescope" or "gamescope-wl"
+    return subprocess.run(["pgrep", "-x", "gamescope|gamescope-wl"],
+                          capture_output=True).returncode == 0
 
 
 def _env() -> dict:
@@ -64,6 +84,17 @@ def _env() -> dict:
     env["XDG_RUNTIME_DIR"] = f"/run/user/{_uid()}"
     env["HOME"] = decky.DECKY_USER_HOME
     env.setdefault("PULSE_SERVER", f"unix:/run/user/{_uid()}/pulse/native")
+    # Decky runs as a system service with no session env: point the recorder at
+    # gamescope's Wayland socket (gamescope-0, gamescope-1, ...) when it is up.
+    rt = env["XDG_RUNTIME_DIR"]
+    try:
+        socks = sorted(n for n in os.listdir(rt)
+                       if n.startswith("gamescope-") and n[10:].isdigit())
+        if socks and _gamescope_running():
+            env["WAYLAND_DISPLAY"] = socks[0]
+            env.setdefault("DISPLAY", ":0")
+    except Exception:
+        pass
     return env
 
 
@@ -187,8 +218,7 @@ class Plugin:
         return "screen"
 
     def _gamescope_up(self) -> bool:
-        return subprocess.run(["pgrep", "-x", "gamescope"],
-                              capture_output=True).returncode == 0
+        return _gamescope_running()
 
     def _cmd(self) -> list:
         c = self.config
@@ -314,12 +344,13 @@ class Plugin:
 
     # ---------- lifecycle ----------
     async def _autostart_loop(self):
+        """Record while a game is running: start when it launches, stop when it exits."""
         was_up = False
         while True:
             try:
-                up = self._gamescope_up()
+                up = self._gamescope_up() and await asyncio.to_thread(_game_running)
                 if was_up and not up:
-                    self.manual_stop = False  # new session, allow auto start again
+                    self.manual_stop = False  # new game, allow auto start again
                     await asyncio.to_thread(self._stop, False)
                 was_up = up
                 if (up and self.config["auto_start"] and not self.manual_stop
@@ -330,7 +361,7 @@ class Plugin:
                         await asyncio.sleep(30)  # back off after a failure
             except Exception as e:
                 decky.logger.error(f"autostart loop: {e}")
-            await asyncio.sleep(5)
+            await asyncio.sleep(3)
 
     def _sample(self) -> dict:
         """One reading: NVML in-process (cheap) + the lowest recorder fps seen since the last one."""

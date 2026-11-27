@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- Auto record now follows the game: it starts when a Steam game launches and stops when it exits,
+  instead of starting with Gaming Mode.
+
+### Fixed
+- Capture inside Gaming Mode: the recorder is pointed at gamescope's Wayland socket, and the
+  `gamescope-wl` process name is recognised.
+
 ### Added
+- Verified in Gaming Mode on NVIDIA (1440p60, game stays at 120 fps).
 - Architecture decision records (`docs/adr`) and a troubleshooting guide.
 - Contributing guide with Conventional Commits and Semantic Versioning rules, and a `commit-msg` hook that enforces them.
 

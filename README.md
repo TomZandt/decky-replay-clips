@@ -4,12 +4,12 @@ Always-on replay buffer for Gaming Mode (gamescope) using
 [gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/). Controlled from the
 Quick Access menu. Built for NVIDIA setups where Steam's own Game Recording is slow or broken.
 
-> **Status: experimental.** Verified on the desktop (1440p60 H.264 clips, saving, naming, stats).
-> Capturing the gamescope output inside Gaming Mode on NVIDIA is still being tested.
+> **Status: working.** Verified on the desktop and in Gaming Mode on a GTX 1070 Ti (1440p60 H.264
+> clips from gamescope while the game stayed at 120 fps; GPU about 38 %, NVENC about 8 %).
 
 ## Features
 - Buttons: **Start buffer**, **Stop buffer (discard)**, **Save clip**, **Save clip & stop buffer**
-- Auto record when Gaming Mode starts
+- Auto record while a game is running (starts when it launches, stops when it exits)
 - Clip length 1 / 3 / 5 / 10 / 15 / 30 / 60 min
 - 1440p or 1080p, 30 or 60 fps, bitrate Low / Medium / High / Ultra (8 / 12 / 16 / 22 Mbps at 1440p)
 - Sounds for start, stop, save and error
