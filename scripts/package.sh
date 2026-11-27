@@ -7,6 +7,7 @@ OUT=${1:-$ROOT/release}
 [ -f "$ROOT/dist/index.js" ] || { echo "dist/ missing: run 'pnpm install && pnpm build' first"; exit 1; }
 STAGE=$(mktemp -d)
 mkdir -p "$STAGE/Replay Clips" "$OUT"
+OUT=$(cd "$OUT" && pwd)   # absolute, because we change directory below
 cd "$ROOT"
 cp -r plugin.json package.json main.py gsr-on-save.py sounds dist LICENSE "$STAGE/Replay Clips/"
 find "$STAGE" -name "*.map" -delete   # source maps are 1.4 MB and not needed
