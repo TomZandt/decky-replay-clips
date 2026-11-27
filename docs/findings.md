@@ -16,12 +16,12 @@ Intel i7-3770K (no AVX2), gamescope 3.17.0, display 2560x1440 at 120 Hz over HDM
 | Cost while recording at 1440p60 High | GPU about 38 % (max 43), NVENC about 8 % (max 9), encode latency about 3.2 ms, recorder fps min 60 |
 | Recorder keeps the screen's aspect ratio | `-s 1706x720` gave a 1280x720 clip at 120.0 fps |
 | Disk replay storage works | 5 s run with `-replay-storage disk` and a USR1 save gave a 4.5 s clip |
+| v1.2.0 in Gaming Mode on a controller: autostart with a game, new panel layout, confirmation prompts (including delete), clip list and delete, saving clips, RAM replay | author confirmed everything worked; a 15 min RAM buffer ran about 83 min with no errors in `gsr.log` |
 | The official Decky binary crashes with SIGILL on a CPU without AVX2 | AUR `decky-loader` (built from source) works |
 | The system `gpu-screen-recorder` 6.1.4 fails on the legacy driver | "driver supports nvenc api 13.0, FFmpeg needs 13.1"; a build with `-Dffmpeg_static=true` works |
 
 ## Not tested
 - Steam Deck / SteamOS, any AMD or Intel GPU, any non-NVIDIA stats path.
-- Autostart with a game, the new panel layout and confirmations, and clip delete in Gaming Mode on a controller.
 - `install-arch.sh`, the Arch package, and `decky-replay-clips-setup` on a clean machine.
 - Screens other than 2560x1440, refresh rates other than 120 Hz, HDR, rotated or multiple screens.
 - The 4096 pixel cap, 90 and 144 fps recording, and the square-root bitrate scaling (the sizing arithmetic was
