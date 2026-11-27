@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- `install-arch.sh`: one-step install for Arch-based systems (recorder from pacman, plugin from the latest release); `--bundled` builds the recorder for older NVIDIA drivers.
+
+### Changed
+- The plugin uses the system `gpu-screen-recorder` when no bundled build exists in `~/.local/gsr`.
+
 ## [1.1.0] - 2026-11-27
 
 ### Changed

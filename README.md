@@ -21,11 +21,21 @@ Quick Access menu. Built for NVIDIA setups where Steam's own Game Recording is s
 ## Requirements
 - Decky Loader (the AUR `decky-loader` package builds from source; the official prebuilt binary
   needs AVX2 and crashes with SIGILL on older CPUs)
-- gpu-screen-recorder built with its bundled FFmpeg: `scripts/build-gsr.sh`
-  (needed when the driver's NVENC API is older than the system FFmpeg expects)
+- `gpu-screen-recorder` (the Arch package, or `scripts/build-gsr.sh` for a build with its bundled
+  FFmpeg, needed when the driver's NVENC API is older than the system FFmpeg expects)
 - `pnpm`, PipeWire (`pw-play`), an NVIDIA GPU with NVENC
 
 ## Install
+### Arch Linux (Arch, Omarchy, CachyOS, ...)
+```sh
+curl -fsSL https://raw.githubusercontent.com/TomZandt/decky-replay-clips/main/install-arch.sh | sh
+```
+Installs `gpu-screen-recorder` from the Arch repos, downloads the latest release and installs it into
+Decky Loader. On an older NVIDIA driver (for example legacy 580xx, GTX 10 series) where recording
+fails with an NVENC version error, use `sh install-arch.sh --bundled` instead; it builds a recorder
+with its own FFmpeg.
+
+### From source
 ```sh
 sh scripts/build-gsr.sh                       # recorder -> ~/.local/gsr
 sudo setcap cap_sys_admin+ep ~/.local/gsr/bin/gsr-kms-server

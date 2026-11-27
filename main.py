@@ -8,13 +8,18 @@ import signal
 import logging
 import logging.handlers
 import re
+import shutil
 import subprocess
 import threading
 import time
 
 import decky
 
-GSR = os.path.join(decky.DECKY_USER_HOME, ".local/gsr/bin/gpu-screen-recorder")
+# A recorder built by scripts/build-gsr.sh wins (needed on old NVIDIA drivers),
+# otherwise use the system package.
+_BUNDLED_GSR = os.path.join(decky.DECKY_USER_HOME, ".local/gsr/bin/gpu-screen-recorder")
+GSR = _BUNDLED_GSR if os.path.exists(_BUNDLED_GSR) else (
+    shutil.which("gpu-screen-recorder") or "/usr/bin/gpu-screen-recorder")
 PLUGIN_DIR = decky.DECKY_PLUGIN_DIR
 SAVE_HOOK = os.path.join(PLUGIN_DIR, "gsr-on-save.py")
 SOUNDS = os.path.join(PLUGIN_DIR, "sounds")
