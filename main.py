@@ -50,7 +50,9 @@ def _rotating(name: str, path: str, backups: int) -> logging.Logger:
 RESOLUTIONS = {"native": None, "1440p": 1440, "1080p": 1080, "720p": 720}
 BITRATE_REF_PIXELS = 2560 * 1440  # the presets below are for this size
 MIN_KBPS = 2000
-FPS_OPTIONS = [30, 60, 120]
+FPS_OPTIONS = [30, 60, 90, 120, 144]
+BITRATE_REF_FPS = 60   # the presets are for this frame rate
+H264_MAX_DIM = 4096    # NVENC H.264 limit on width and height (from memory, untested here)
 STORAGE_OPTIONS = ["ram", "disk"]       # where the replay buffer lives
 CLIP_LIMITS_GB = [0, 5, 10, 20, 50, 100]  # 0 = never delete clips
 # Steam-like presets, kbps at 1440p. 1080p is scaled down.
@@ -293,11 +295,17 @@ class Plugin:
     @staticmethod
     def _output_size(option: str, src) -> tuple:
         """Recording size for a resolution option. None means record at the screen's own size."""
-        height = RESOLUTIONS.get(option)
-        if not src or not height or height >= src[1]:
+        if not src:
             return src
-        width = round(src[0] * height / src[1] / 2) * 2  # keep the aspect ratio, even width
-        return width, height
+        width, height = src
+        target = RESOLUTIONS.get(option)
+        if target and target < height:
+            width, height = round(width * target / height / 2) * 2, target
+        longest = max(width, height)
+        if longest > H264_MAX_DIM:  # keep within the H.264 limit, same aspect ratio
+            width = round(width * H264_MAX_DIM / longest / 2) * 2
+            height = round(height * H264_MAX_DIM / longest / 2) * 2
+        return (width, height) if (width, height) != tuple(src) else src
 
     def _gamescope_up(self) -> bool:
         return _gamescope_running()
@@ -308,7 +316,9 @@ class Plugin:
         size = self._output_size(c["resolution"], src)
         kbps = BITRATES[c["quality"]]
         if size:  # scale the preset by pixel count, so smaller screens use less
-            kbps = max(MIN_KBPS, int(kbps * size[0] * size[1] / BITRATE_REF_PIXELS))
+            kbps = int(kbps * size[0] * size[1] / BITRATE_REF_PIXELS)
+        # more frames need more bits, but less than proportionally (frames are similar to each other)
+        kbps = max(MIN_KBPS, int(kbps * (int(c["fps"]) / BITRATE_REF_FPS) ** 0.5))
         self.out_size = size
         cmd = [GSR, "-w", monitor, "-f", str(c["fps"])]
         if size:

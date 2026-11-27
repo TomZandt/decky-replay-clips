@@ -324,7 +324,7 @@ function Content() {
         <PanelSectionRow>
           <DropdownItem
             label="Video quality"
-            description="Higher is sharper and makes bigger files (Mbps shown at 1440p)"
+            description="Higher is sharper and makes bigger files (Mbps shown for 1440p at 60 fps)"
             rgOptions={opts(s.options.qualities, (q) => `${cap(q)}, ${mbps(q)}`)}
             selectedOption={s.config.quality}
             onChange={(o: any) => changeRestarting("quality", o.data)}
