@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: hw
+    attributes:
+      label: GPU and driver
+      placeholder: "e.g. GTX 1070 Ti, nvidia-580xx 580.178.04, or Steam Deck OLED"
+    validations:
+      required: true
+  - type: input
+    id: sys
+    attributes:
+      label: Distribution, gamescope version, plugin version
+      placeholder: "e.g. Omarchy, gamescope 3.17.0, Replay Clips 1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen resolution and refresh rate
+  - type: textarea
+    id: log
+    attributes:
+      label: gsr.log
+      description: From Decky's log folder for Replay Clips. Remove anything private.
+      render: text

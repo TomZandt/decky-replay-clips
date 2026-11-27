@@ -1,0 +1,11 @@
+post_install() {
+  echo "==> Run  decky-replay-clips-setup  as your normal user to add the plugin to Decky Loader."
+  echo "==> Old NVIDIA driver (e.g. legacy 580xx)? If recording fails with an NVENC version"
+  echo "    error, see the README section on the bundled recorder."
+}
+post_upgrade() {
+  echo "==> Run  decky-replay-clips-setup  again to update the plugin inside Decky Loader."
+}
+post_remove() {
+  echo "==> The plugin copy in your Decky plugins folder is not removed. Delete 'Replay Clips' there if you want it gone."
+}

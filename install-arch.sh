@@ -1,10 +1,14 @@
 #!/bin/sh
 # One-step install of Replay Clips on Arch Linux (and Arch-based distros such as Omarchy).
-#   curl -fsSL https://raw.githubusercontent.com/TomZandt/decky-replay-clips/main/install-arch.sh | sh
+#   curl -fsSL https://github.com/TomZandt/decky-replay-clips/releases/latest/download/install-arch.sh | sh
 #   sh install-arch.sh --bundled     # old NVIDIA driver (e.g. legacy 580xx): build a recorder with its own FFmpeg
-# Installs the recorder (pacman), downloads the latest release and installs it into Decky Loader.
+# Installs the recorder (pacman), then installs this release of the plugin into Decky Loader.
+# The release build stamps VERSION below, so the script always installs the release it came with.
 set -e
 REPO=TomZandt/decky-replay-clips
+VERSION="@VERSION@"
+case $VERSION in @*) REF=main; ZIP="https://github.com/$REPO/releases/latest/download/Replay-Clips.zip" ;;
+  *) REF="v$VERSION"; ZIP="https://github.com/$REPO/releases/download/v$VERSION/Replay-Clips.zip" ;; esac
 BUNDLED=0
 [ "$1" = "--bundled" ] && BUNDLED=1
 
@@ -20,7 +24,7 @@ BASE="$HOME_DIR/.local/var/opt/decky-loader"            # AUR decky-loader
 echo "==> Recorder"
 if [ "$BUNDLED" = 1 ]; then
   sudo pacman -S --needed --noconfirm meson ninja nasm cmake vulkan-headers pkgconf gcc make perl git
-  TMP=$(mktemp -d); curl -fsSL "https://raw.githubusercontent.com/$REPO/main/scripts/build-gsr.sh" -o "$TMP/build-gsr.sh"
+  TMP=$(mktemp -d); curl -fsSL "https://raw.githubusercontent.com/$REPO/$REF/scripts/build-gsr.sh" -o "$TMP/build-gsr.sh"
   sh "$TMP/build-gsr.sh"
   sudo setcap cap_sys_admin+ep "$HOME_DIR/.local/gsr/bin/gsr-kms-server"
 else
@@ -29,9 +33,8 @@ fi
 
 echo "==> Plugin"
 TMP=$(mktemp -d)
-URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -o 'https://[^"]*Replay-Clips-v[^"]*\.zip' | head -1)
-[ -n "$URL" ] || { echo "Could not find the release zip."; exit 1; }
-curl -fsSL "$URL" -o "$TMP/plugin.zip"
+echo "Downloading $ZIP"
+curl -fsSL "$ZIP" -o "$TMP/plugin.zip"
 python3 -m zipfile -e "$TMP/plugin.zip" "$TMP/x"
 sudo mkdir -p "$BASE/plugins"
 sudo rm -rf "$BASE/plugins/Replay Clips"

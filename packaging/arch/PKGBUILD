@@ -1,0 +1,24 @@
+# Maintainer: Tom Zandt-Valentine
+pkgname=decky-replay-clips
+pkgver=1.2.0
+pkgrel=1
+pkgdesc='Decky Loader plugin: always-on replay clips for Gaming Mode using gpu-screen-recorder'
+arch=('any')
+url='https://github.com/TomZandt/decky-replay-clips'
+license=('BSD-3-Clause')
+depends=('decky-loader' 'gpu-screen-recorder' 'pipewire' 'python')
+optdepends=('ffmpeg: not required; gpu-screen-recorder brings its own')
+install=decky-replay-clips.install
+source=("$pkgname-$pkgver.zip::$url/releases/download/v$pkgver/Replay-Clips.zip"
+        'decky-replay-clips-setup')
+noextract=("$pkgname-$pkgver.zip")
+# Run `updpkgsums` after the release exists to fill in the real checksums.
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -dm755 "$pkgdir/usr/share/$pkgname"
+  bsdtar -xf "$srcdir/$pkgname-$pkgver.zip" -C "$pkgdir/usr/share/$pkgname"
+  install -Dm755 "$srcdir/decky-replay-clips-setup" "$pkgdir/usr/bin/decky-replay-clips-setup"
+  install -Dm644 "$pkgdir/usr/share/$pkgname/Replay Clips/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

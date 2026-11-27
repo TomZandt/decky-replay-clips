@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: python3 -m py_compile main.py gsr-on-save.py make_sounds.py
+      - run: sh -n install.sh && sh -n install-arch.sh && sh -n scripts/package.sh && sh -n packaging/arch/decky-replay-clips-setup
+      - run: scripts/package.sh "$RUNNER_TEMP/out"

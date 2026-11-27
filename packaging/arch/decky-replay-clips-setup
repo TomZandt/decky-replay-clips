@@ -1,0 +1,22 @@
+#!/bin/sh
+# Copy the installed Replay Clips plugin into your Decky Loader and restart it.
+# Decky keeps plugins in your home folder, which a system package cannot write to,
+# so this runs once per user (and again after each package update).
+set -e
+SRC="/usr/share/decky-replay-clips/Replay Clips"
+[ "$(id -u)" -ne 0 ] || { echo "Run as your normal user, not root; it asks for sudo when needed."; exit 1; }
+[ -d "$SRC" ] || { echo "Plugin files not found in $SRC"; exit 1; }
+U=$(id -un)
+BASE="$HOME/.local/var/opt/decky-loader"                      # AUR decky-loader
+[ -d "$HOME/homebrew" ] && [ ! -d "$BASE" ] && BASE="$HOME/homebrew"   # official installer
+[ -d "$BASE" ] || { echo "Decky Loader folder not found. Install and start decky-loader first."; exit 1; }
+sudo mkdir -p "$BASE/plugins"
+sudo rm -rf "$BASE/plugins/Replay Clips"
+sudo cp -r "$SRC" "$BASE/plugins/"
+sudo chown -R "$U:$U" "$BASE"
+if systemctl cat "decky-loader@$U" >/dev/null 2>&1; then
+  sudo systemctl restart "decky-loader@$U"
+else
+  sudo systemctl restart plugin_loader
+fi
+echo "Installed. Restart Gaming Mode, open Quick Access and pick the camera icon."
