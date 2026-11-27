@@ -1,0 +1,11 @@
+{
+  "name": "Replay Clips",
+  "author": "Tom Zandt-Valentine",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["recording"],
+    "description": "Always-on replay buffer using gpu-screen-recorder.",
+    "image": ""
+  }
+}
