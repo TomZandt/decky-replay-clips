@@ -83,5 +83,8 @@ First public release (experimental).
 - No controller button shortcut for saving yet; use the panel.
 - Non-Steam shortcuts are named `Replay - ...`.
 
-[Unreleased]: https://github.com/TomZandt/decky-replay-clips/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/TomZandt/decky-replay-clips/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/TomZandt/decky-replay-clips/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/TomZandt/decky-replay-clips/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/TomZandt/decky-replay-clips/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/TomZandt/decky-replay-clips/releases/tag/v0.1.0
