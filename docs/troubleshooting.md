@@ -1,0 +1,16 @@
+# Troubleshooting
+
+Findings from setting this up on NVIDIA (GTX 10-series, legacy 580xx driver) with a gamescope Gaming Mode session.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Steam clips are solid green | gamescope sends all-zero NV12 frames on NVIDIA proprietary (gamescope [#2489](https://github.com/ValveSoftware/gamescope/issues/2489)) | gamescope 3.17.0 or newer |
+| Game drops from 120 to about 40 fps while Steam records; `pipewire: out of buffers` in the gamescope log | Steam's PipeWire NV12 route; likely the conversion and copy cost (inferred) | Use this plugin instead (ADR 0001) |
+| `driver only supports nvenc api version 13.0 but FFmpeg requires 13.1` | system FFmpeg built for a newer NVENC API than the legacy driver | `scripts/build-gsr.sh` (ADR 0002) |
+| Decky service dies with `SIGILL` right after install | prebuilt `PluginLoader` needs a CPU feature (AVX2) the CPU lacks (inferred) | AUR `decky-loader` (ADR 0003) |
+| Plugin loads as the wrong user / folder not writable | Decky derives the user from the plugins folder owner | `install.sh` fixes ownership |
+| No `Replay Clips` icon in Quick Access | Decky not running, or Steam started before the debug flag existed | `systemctl status decky-loader@$USER`, then restart Gaming Mode fully |
+| Recorder asks for a password each start | KMS helper lacks capture permission | `sudo setcap cap_sys_admin+ep ~/.local/gsr/bin/gsr-kms-server` |
+| `nvidia-smi encodersessions` hangs | it never exits while an encoder session is active | read its first second only, or use NVML (ADR 0005) |
+
+Logs: Decky's per-plugin log folder (`gsr.log`), `journalctl -u decky-loader@$USER`, and the recorder's own output.

@@ -78,6 +78,11 @@ This plugin stands on other people's work:
 
 BSD 3-Clause, see [LICENSE](LICENSE). Third-party software keeps its own licenses.
 
+## Documentation
+
+- [Decision records](docs/adr/README.md): why it is built this way
+- [Troubleshooting](docs/troubleshooting.md)
+
 ## Contributing and versions
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and releases follow

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Architecture decision records (`docs/adr`) and a troubleshooting guide.
 - Contributing guide with Conventional Commits and Semantic Versioning rules, and a `commit-msg` hook that enforces them.
 
 ## [0.1.0] - 2026-11-27
