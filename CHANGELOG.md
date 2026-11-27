@@ -7,9 +7,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- `install-arch.sh`: one-step install for Arch-based systems (recorder from pacman, plugin from the latest release); `--bundled` builds the recorder for older NVIDIA drivers.
+- Clips section in the panel: the newest clips with size and date, tap to delete (with a confirmation).
+- **Delete oldest clips over** (Off, 5 to 100 GB) and **Keep replay in** RAM or Disk.
+- Confirmations before stopping and discarding the replay, before a setting that restarts recording (with
+  a "Save clip first" option), and before turning on automatic deletion.
+- CI (`ci.yml`) and a tag-triggered release workflow, `scripts/package.sh`, an Arch package in
+  `packaging/arch`, issue template and `SECURITY.md`.
+- ADRs 0007 to 0012 and `docs/findings.md`.
+- `install-arch.sh`: one-step install for Arch-based systems (recorder from pacman, plugin from the matching release); `--bundled` builds the recorder for older NVIDIA drivers.
 
 ### Changed
+- Panel reorganised and renamed: status and actions, Clips, Options, Recording quality, Advanced.
+  "Clip length" is now Replay length, "Bitrate" is Video quality (shown in Mbps), "Buffer" is Recording.
+- The release zip is named `Replay-Clips.zip` (no version) and the installer is attached to each release
+  and pinned to it.
 - Resolution is now relative to the screen: new **Native** and **720p** options, the 1440p and 1080p
   options never upscale, and the aspect ratio is kept. Previously 2560x1440 and 1920x1080 were fixed,
   so a smaller screen was upscaled.

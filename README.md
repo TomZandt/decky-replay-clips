@@ -1,73 +1,113 @@
 # Replay Clips (Decky plugin)
 
-Always-on replay buffer for Gaming Mode (gamescope) using
-[gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/). Controlled from the
-Quick Access menu. Built for NVIDIA setups where Steam's own Game Recording is slow or broken.
+An always-on replay recorder for Gaming Mode. Press a button to save the last few minutes of gameplay as
+a video file. It uses [gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) and is
+controlled from the Quick Access menu. It was built for NVIDIA setups where Steam's own Game Recording is
+slow or broken.
 
-> **Status: working.** Verified on the desktop and in Gaming Mode on a GTX 1070 Ti (1440p60 H.264
-> clips from gamescope while the game stayed at 120 fps; GPU about 38 %, NVENC about 8 %).
+Think of it as a dashcam for your games: it keeps recording over the last N minutes, and you only keep
+the stretch you save.
 
-## Features
-- Buttons: **Start buffer**, **Stop buffer (discard)**, **Save clip**, **Save clip & stop buffer**
-- Auto record while a game is running (starts when it launches, stops when it exits)
-- Clip length 1 / 3 / 5 / 10 / 15 / 30 / 60 min
-- 1440p or 1080p, 30 or 60 fps, bitrate Low / Medium / High / Ultra (8 / 12 / 16 / 22 Mbps at 1440p)
-- Sounds for start, stop, save and error
-- Steam-style names: `Hollow Knight- Silksong - 2026-11-27 20-38-31.mp4` (24h time)
-- Optional `Save stats with clips`: a `.stats.csv` next to each clip (GPU %, encoder %, encoder fps and
-  latency, recorder fps). Read in-process through NVML, about 0.2 % of one CPU core, nothing is
-  written until you save, so there is no growing log. `gsr.log` is capped at 3 MB.
+## What has been tested
+Verified on **Arch-based Omarchy with a GTX 1070 Ti** (legacy 580xx driver), in Gaming Mode on gamescope
+3.17.0: 1440p60 H.264 clips while the game stayed at 120 fps (GPU about 38 %, NVENC about 8 %).
 
-## Requirements
-- Decky Loader (the AUR `decky-loader` package builds from source; the official prebuilt binary
-  needs AVX2 and crashes with SIGILL on older CPUs)
-- `gpu-screen-recorder` (the Arch package, or `scripts/build-gsr.sh` for a build with its bundled
-  FFmpeg, needed when the driver's NVENC API is older than the system FFmpeg expects)
-- `pnpm`, PipeWire (`pw-play`), an NVIDIA GPU with NVENC
+**Not tested:** Steam Deck / SteamOS, AMD and Intel GPUs, HDR, several screens, Flatpak Steam. They may
+work; nobody has checked. Details are in [docs/findings.md](docs/findings.md).
+
+## Privacy
+It records the **whole screen**, not only the game: the Steam menus, notifications, chat overlays and Decky
+panels all appear in clips. It also records **all system audio**, including the plugin's own sounds. Clips
+stay on your machine in `~/Videos/Replays`. Nothing is uploaded.
 
 ## Install
-### Arch Linux (Arch, Omarchy, CachyOS, ...)
+
+### Arch, Omarchy, CachyOS and other Arch-based systems
+You need Gaming Mode (gamescope) and [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader)
+(AUR: `decky-loader`; the official prebuilt binary crashes on CPUs without AVX2).
+
 ```sh
-curl -fsSL https://raw.githubusercontent.com/TomZandt/decky-replay-clips/main/install-arch.sh | sh
+curl -fsSL https://github.com/TomZandt/decky-replay-clips/releases/latest/download/install-arch.sh | sh
 ```
-Installs `gpu-screen-recorder` from the Arch repos, downloads the latest release and installs it into
-Decky Loader. On an older NVIDIA driver (for example legacy 580xx, GTX 10 series) where recording
-fails with an NVENC version error, use `sh install-arch.sh --bundled` instead; it builds a recorder
-with its own FFmpeg.
+This installs `gpu-screen-recorder` with pacman, then installs the plugin into Decky Loader. The script
+is attached to each release and installs that same release. Read it first if you like.
+
+**Older NVIDIA cards** (for example the legacy 580xx driver, GTX 10 series): if recording fails with an
+NVENC version error, run the script with `--bundled`. It builds a recorder with its own FFmpeg.
+
+### Arch package (AUR)
+Once published: `omarchy pkg aur add decky-replay-clips` on Omarchy, or `yay -S decky-replay-clips`, then
+run `decky-replay-clips-setup` once as your own user. Run it again after each update. The package files
+are in [packaging/arch](packaging/arch).
+
+### Any system with Decky Loader
+In Decky: Settings, Developer, turn on developer mode, then "Install plugin from URL":
+`https://github.com/TomZandt/decky-replay-clips/releases/latest/download/Replay-Clips.zip`.
+You also need `gpu-screen-recorder` installed, and PipeWire (`pw-play`) for the sounds.
+
+### Decky plugin store
+Not listed yet.
+
+After installing, restart Gaming Mode, open Quick Access and pick the camera icon.
 
 ### From source
 ```sh
-sh scripts/build-gsr.sh                       # recorder -> ~/.local/gsr
+sh scripts/build-gsr.sh                       # only for old NVIDIA drivers; builds the recorder
 sudo setcap cap_sys_admin+ep ~/.local/gsr/bin/gsr-kms-server
 pnpm install && pnpm build
 sudo sh install.sh                            # copies the plugin, restarts Decky
 ```
-Restart Gaming Mode, open Quick Access, pick the camera icon.
+
+## Using it
+The panel, top to bottom:
+1. **Status and actions.** Shows whether it is recording and how much replay is ready. *Save last N min*
+   keeps recording; *Save and stop recording* saves then stops; *Stop recording (discard)* throws the replay
+   away.
+2. **Clips.** The newest clips with size and date. Tap one to delete it (it asks first).
+3. **Options**, applied immediately: record automatically with games, delete oldest clips over a size,
+   save a performance log with each clip.
+4. **Recording quality**, which restarts recording (it asks first and can save a clip before it does):
+   replay length, resolution, frame rate, video quality.
+5. **Advanced:** keep the replay in RAM or on disk.
+
+Clips are named like the Steam ones: `Hollow Knight- Silksong - 2026-11-27 20-38-31.mp4`. Games that are
+not Steam games are named `Replay - ...`.
+
+## Defaults
+| Setting | Default |
+|---|---|
+| Record automatically with games | On (starts when a game launches, stops when it exits) |
+| Replay length | 15 min |
+| Resolution | 1440p, never larger than your screen |
+| Frame rate | 60 fps |
+| Video quality | High (16 Mbps at 1440p) |
+| Delete oldest clips over | Off |
+| Save performance log with clips | Off |
+| Keep replay in | RAM (about 1.8 GB for 15 min at High) |
 
 ## Resolution, frame rate and other hardware
-- The recording size is worked out from your screen, not fixed. The **Resolution** options are
-  Native, 1440p, 1080p and 720p. They are a maximum: the plugin never upscales, so on a 720p screen
-  every option records at 720p. The aspect ratio is kept (16:10 and ultrawide screens work).
+- The size comes from your screen. Resolution options are Same as screen, 1440p, 1080p and 720p, and they
+  are maximums: the plugin never upscales, so on a 720p screen every option records at 720p. The aspect
+  ratio is kept.
 - Bitrate follows the pixel count. The presets are for 1440p; 1080p uses 56 %, 720p about 25 %, with a
   2 Mbps floor.
-- **Frame rate** can be 30, 60 or 120. It cannot exceed what the game and display produce, so choose
-  a value at or below your display's refresh rate.
+- Frame rate can be 30, 60 or 120. It cannot exceed what the game and screen produce.
 - Only the first screen the recorder lists is captured. In Gaming Mode there is one (gamescope).
-- Needs `pw-play` (PipeWire) for the sounds. Stats use NVIDIA's NVML; on AMD or Intel the stats are
-  skipped and the recorder uses its own hardware encoder, but this is untested.
-- Game titles are read from native Steam, `~/.steam/steam` and Flatpak Steam library folders.
+- Known gaps: 90 and 144 Hz and handheld refresh modes are not offered, bitrate does not scale with frame
+  rate, very wide screens may exceed the H.264 width limit, and HDR is not handled.
+- Stats use NVIDIA's NVML. On AMD or Intel they are skipped and the recorder uses its own hardware encoder
+  (untested).
 
-## Notes
-- It records the **whole screen** (Steam UI, menus, Decky toasts), not just the game.
-- The buffer lives in RAM (about 1.8 GB for 15 min at High). **Stop buffer discards it**; use
-  *Save clip & stop buffer* to keep it.
-- System audio is recorded, so the chimes end up in later clips.
-- Game title comes from the running process's `SteamGameId` and Steam's `appmanifest` files; non-Steam
-  shortcuts are named `Replay - ...`.
+## Troubleshooting and design notes
+- [docs/troubleshooting.md](docs/troubleshooting.md): symptoms and fixes.
+- [docs/findings.md](docs/findings.md): what was measured, what is untested, store research.
+- [docs/adr](docs/adr/README.md): why it is built this way.
+- [CONTRIBUTING.md](CONTRIBUTING.md): commit style, versions and releases.
 
 ## Files
-`main.py` backend (runs the recorder, auto start, stats) · `src/index.tsx` panel ·
-`gsr-on-save.py` rename/chime hook · `make_sounds.py` generates `sounds/*.wav`
+`main.py` backend (runs the recorder, auto start, stats, clips) · `src/index.tsx` panel ·
+`gsr-on-save.py` rename and chime hook · `make_sounds.py` generates `sounds/*.wav` ·
+`install-arch.sh` Arch installer · `packaging/arch` Arch package · `scripts/` build helpers
 
 ## Acknowledgements
 

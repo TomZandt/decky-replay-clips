@@ -22,3 +22,6 @@ performance or grow without bound.
 ## Consequences
 - The effect on a game's fps while the sampler runs could not be measured without a game; the checkbox
   allows an A/B test.
+
+## Update (2026-11-27)
+Save stats with clips is now off by default (ADR 0010). Existing configs keep their saved value.

@@ -12,5 +12,11 @@ Findings from setting this up on NVIDIA (GTX 10-series, legacy 580xx driver) wit
 | No `Replay Clips` icon in Quick Access | Decky not running, or Steam started before the debug flag existed | `systemctl status decky-loader@$USER`, then restart Gaming Mode fully |
 | Recorder asks for a password each start | KMS helper lacks capture permission | `sudo setcap cap_sys_admin+ep ~/.local/gsr/bin/gsr-kms-server` |
 | `nvidia-smi encodersessions` hangs | it never exits while an encoder session is active | read its first second only, or use NVML (ADR 0005) |
+| `gsr_window_wayland_init failed: failed to connect to the Wayland server` | the Decky service has no session environment, so the recorder cannot find gamescope's socket | fixed in the plugin: it sets `WAYLAND_DISPLAY=gamescope-N` (ADR 0009) |
+| Recording never auto-starts in Gaming Mode | the gamescope process is named `gamescope-wl` on some setups, or no Steam game is running | the plugin matches both names and starts with the game (ADR 0007, 0009) |
+| A recording at a smaller size than requested | the recorder keeps the screen's aspect ratio and fits the request inside it | expected (ADR 0008) |
+| Recording fails on a very wide screen (about 4096 px or more) | NVENC H.264 width limit (from memory, untested) | pick 1440p, 1080p or 720p (the width follows the screen shape) |
+| Colours look washed out on an HDR screen | HDR is not handled | turn HDR off while recording; not supported |
+| The disk fills up | clips are never deleted by default | set "Delete oldest clips over" (ADR 0010) |
 
 Logs: Decky's per-plugin log folder (`gsr.log`), `journalctl -u decky-loader@$USER`, and the recorder's own output.

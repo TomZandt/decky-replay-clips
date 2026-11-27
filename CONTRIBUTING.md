@@ -52,12 +52,19 @@ save a clip, check it is not green and the game keeps its frame rate, then quit 
 
 ## Releasing
 
+CI builds and publishes the release when a version tag is pushed.
+
 1. Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) under a new `## [X.Y.Z] - YYYY-MM-DD` heading.
-2. Set `version` in `package.json` (Decky reads the plugin version from there).
+   The release notes are copied from that section, so it must exist.
+2. Set `version` in `package.json` (Decky reads the plugin version from there) and `pkgver` in
+   `packaging/arch/PKGBUILD`.
 3. `pnpm build`, then test in Gaming Mode.
 4. Commit: `chore(release): vX.Y.Z`
 5. Tag and push: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push --follow-tags`
-6. Zip the plugin folder, named `Replay Clips`, containing `plugin.json`, `package.json`, `main.py`,
-   `gsr-on-save.py`, `sounds/`, `dist/` and `LICENSE` (the same files `install.sh` copies).
-7. Publish the release with the zip attached and the changelog entries as the notes:
-   `gh release create vX.Y.Z "Replay-Clips-vX.Y.Z.zip" --title "vX.Y.Z" --notes-file <notes>`
+6. The `Release` workflow checks the tag matches `package.json`, builds, and attaches `Replay-Clips.zip` and
+   `install-arch.sh` (with the version stamped in) to a new GitHub release.
+7. After the release exists, run `updpkgsums` in `packaging/arch` and update the AUR package.
+8. Decky store: open a pull request in `SteamDeckHomebrew/decky-plugin-database` that moves the submodule to
+   the new commit.
+
+To build the zip by hand: `scripts/package.sh` (needs `pnpm build` first).
