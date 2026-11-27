@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-27
+
 ### Added
 - Clips section in the panel: the newest clips with size and date, tap to delete (with a confirmation).
 - **Delete oldest clips over** (Off, 5 to 100 GB) and **Keep replay in** RAM or Disk.
@@ -25,7 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   options never upscale, and the aspect ratio is kept. Previously 2560x1440 and 1920x1080 were fixed,
   so a smaller screen was upscaled.
 - Bitrate is scaled by pixel count instead of a fixed 0.6 factor at 1080p (1080p now uses 56 %).
-- Frame rate options are 30, 60 and 120 (was 30 and 60).
+- Frame rate options are 30, 60, 90, 120 and 144 (was 30 and 60).
+- Bitrate also scales with frame rate (square root of the ratio to 60 fps).
+- The recording size is capped at 4096 pixels on the longest side, the H.264 limit.
 - Clip titles are also found for `~/.steam/steam` and Flatpak Steam installs.
 - The plugin uses the system `gpu-screen-recorder` when no bundled build exists in `~/.local/gsr`.
 
