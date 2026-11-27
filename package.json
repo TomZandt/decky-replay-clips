@@ -1,6 +1,6 @@
 {
   "name": "replay-clips",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Always-on replay buffer for Gaming Mode using gpu-screen-recorder",
   "type": "module",
   "scripts": {

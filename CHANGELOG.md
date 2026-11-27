@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-27
+
+Capture is verified inside Gaming Mode, so this is the first stable release.
+
 ### Changed
 - Auto record now follows the game: it starts when a Steam game launches and stops when it exits,
   instead of starting with Gaming Mode.
