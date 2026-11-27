@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   "Clip length" is now Replay length, "Bitrate" is Video quality (shown in Mbps), "Buffer" is Recording.
 - The release zip is named `Replay-Clips.zip` (no version) and the installer is attached to each release
   and pinned to it.
-- Resolution is now relative to the screen: new **Native** and **720p** options, the 1440p and 1080p
+- Resolution is now relative to the screen: new **Same as screen** and **720p** options, the 1440p and 1080p
   options never upscale, and the aspect ratio is kept. Previously 2560x1440 and 1920x1080 were fixed,
   so a smaller screen was upscaled.
 - Bitrate is scaled by pixel count instead of a fixed 0.6 factor at 1080p (1080p now uses 56 %).

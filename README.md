@@ -12,8 +12,12 @@ the stretch you save.
 Verified on **Arch-based Omarchy with a GTX 1070 Ti** (legacy 580xx driver), in Gaming Mode on gamescope
 3.17.0: 1440p60 H.264 clips while the game stayed at 120 fps (GPU about 38 %, NVENC about 8 %).
 
-**Not tested:** Steam Deck / SteamOS, AMD and Intel GPUs, HDR, several screens, Flatpak Steam. They may
-work; nobody has checked. Details are in [docs/findings.md](docs/findings.md).
+Added in 1.2.0 and **not yet confirmed in Gaming Mode:** starting with a game, the reorganised panel, the
+confirmations and the clips list.
+
+**Not tested:** Steam Deck / SteamOS, AMD and Intel GPUs, HDR, several screens, Flatpak Steam, and the
+installers on a clean machine. They may work; nobody has checked. Details are in
+[docs/findings.md](docs/findings.md).
 
 ## Privacy
 It records the **whole screen**, not only the game: the Steam menus, notifications, chat overlays and Decky
@@ -43,7 +47,8 @@ are in [packaging/arch](packaging/arch).
 ### Any system with Decky Loader
 In Decky: Settings, Developer, turn on developer mode, then "Install plugin from URL":
 `https://github.com/TomZandt/decky-replay-clips/releases/latest/download/Replay-Clips.zip`.
-You also need `gpu-screen-recorder` installed, and PipeWire (`pw-play`) for the sounds.
+You also need `gpu-screen-recorder` installed, and PipeWire (`pw-play`) for the sounds. This route follows
+Decky's own developer feature and has not been tried with this plugin.
 
 ### Decky plugin store
 Not listed yet.
@@ -69,6 +74,9 @@ The panel, top to bottom:
 4. **Recording quality**, which restarts recording (it asks first and can save a clip before it does):
    replay length, resolution, frame rate, video quality.
 5. **Advanced:** keep the replay in RAM or on disk.
+
+**Quitting a game stops recording and throws away anything you have not saved**, so save before you leave.
+Saving is done from the Quick Access panel; there is no controller button shortcut yet.
 
 Clips are named like the Steam ones: `Hollow Knight- Silksong - 2026-11-27 20-38-31.mp4`. Games that are
 not Steam games are named `Replay - ...`.

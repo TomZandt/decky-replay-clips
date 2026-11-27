@@ -19,7 +19,7 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 | any type with `!`, or a `BREAKING CHANGE:` footer | incompatible change | major |
 
 Suggested scopes: `backend` (`main.py`), `ui` (`src/`), `hook` (`gsr-on-save.py`), `install`,
-`gsr` (recorder build), `docs`.
+`arch` (`packaging/arch`), `gsr` (recorder build), `docs`.
 
 Enable the check once per clone:
 
