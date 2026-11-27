@@ -52,7 +52,7 @@ DEFAULTS = {
     "resolution": "1440p",
     "fps": 60,
     "quality": "high",
-    "stats_with_clips": True,
+    "stats_with_clips": False,
 }
 
 

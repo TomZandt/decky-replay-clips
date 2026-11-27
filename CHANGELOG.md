@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Save stats with clips** is now off by default.
+
 ## [1.0.0] - 2026-11-27
 
 Capture is verified inside Gaming Mode, so this is the first stable release.
