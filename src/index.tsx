@@ -159,7 +159,7 @@ function Content() {
         <PanelSectionRow>
           <DropdownItem
             label="Resolution"
-            rgOptions={opts(s.options.resolutions, (r) => r)}
+            rgOptions={opts(s.options.resolutions, (r) => (r === "native" ? "Native" : r))}
             selectedOption={s.config.resolution}
             onChange={(o: any) => change("resolution", o.data)}
           />

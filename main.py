@@ -45,10 +45,14 @@ def _rotating(name: str, path: str, backups: int) -> logging.Logger:
         lg.addHandler(h)
     return lg
 
-RESOLUTIONS = {"1440p": "2560x1440", "1080p": "1920x1080"}
+# Target height per option. The width follows the screen's aspect ratio, and a
+# target taller than the screen is never upscaled (a 720p screen records at 720p).
+RESOLUTIONS = {"native": None, "1440p": 1440, "1080p": 1080, "720p": 720}
+BITRATE_REF_PIXELS = 2560 * 1440  # the presets below are for this size
+MIN_KBPS = 2000
+FPS_OPTIONS = [30, 60, 120]
 # Steam-like presets, kbps at 1440p. 1080p is scaled down.
 BITRATES = {"low": 8000, "medium": 12000, "high": 16000, "ultra": 22000}
-BITRATE_SCALE_1080 = 0.6
 MINUTES = [1, 3, 5, 10, 15, 30, 60]
 
 DEFAULTS = {
@@ -162,6 +166,7 @@ class Plugin:
     config = dict(DEFAULTS)
     stats = {}
     rec_fps = None
+    out_size = None
     rec_fps_min = None
     nvml = None
     nvml_failed = False
@@ -211,28 +216,45 @@ class Plugin:
     def _running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
 
-    def _monitor(self) -> str:
+    def _monitor(self) -> tuple:
+        """(capture name, (width, height) or None) of the first monitor the recorder lists."""
         try:
             out = subprocess.run([GSR, "--list-capture-options"], env=_env(),
                                  capture_output=True, text=True, timeout=10).stdout
             for line in out.splitlines():
                 if "|" in line:
-                    return line.split("|")[0]
+                    name, _, size = line.partition("|")
+                    m = re.match(r"(\d+)x(\d+)", size.strip())
+                    return name, ((int(m.group(1)), int(m.group(2))) if m else None)
         except Exception as e:
             decky.logger.error(f"monitor detect failed: {e}")
-        return "screen"
+        return "screen", None
+
+    @staticmethod
+    def _output_size(option: str, src) -> tuple:
+        """Recording size for a resolution option. None means record at the screen's own size."""
+        height = RESOLUTIONS.get(option)
+        if not src or not height or height >= src[1]:
+            return src
+        width = round(src[0] * height / src[1] / 2) * 2  # keep the aspect ratio, even width
+        return width, height
 
     def _gamescope_up(self) -> bool:
         return _gamescope_running()
 
     def _cmd(self) -> list:
         c = self.config
+        monitor, src = self._monitor()
+        size = self._output_size(c["resolution"], src)
         kbps = BITRATES[c["quality"]]
-        if c["resolution"] == "1080p":
-            kbps = int(kbps * BITRATE_SCALE_1080)
-        return [
-            GSR, "-w", self._monitor(), "-f", str(c["fps"]),
-            "-s", RESOLUTIONS[c["resolution"]], "-k", "h264", "-c", "mp4",
+        if size:  # scale the preset by pixel count, so smaller screens use less
+            kbps = max(MIN_KBPS, int(kbps * size[0] * size[1] / BITRATE_REF_PIXELS))
+        self.out_size = size
+        cmd = [GSR, "-w", monitor, "-f", str(c["fps"])]
+        if size:
+            cmd += ["-s", f"{size[0]}x{size[1]}"]
+        return cmd + [
+            "-k", "h264", "-c", "mp4",
             "-bm", "cbr", "-q", str(kbps), "-cursor", "no",
             "-r", str(int(c["minutes"]) * 60), "-a", "default_output",
             "-sc", SAVE_HOOK, "-o", OUT_DIR,
@@ -286,7 +308,7 @@ class Plugin:
             "options": {
                 "minutes": MINUTES,
                 "resolutions": list(RESOLUTIONS),
-                "fps": [30, 60],
+                "fps": FPS_OPTIONS,
                 "qualities": list(BITRATES),
             },
         }
@@ -413,7 +435,7 @@ class Plugin:
         c = self.config
         lines = [
             f"# clip: {os.path.basename(clip)}",
-            f"# settings: {c['resolution']} {c['fps']}fps {c['quality']} buffer={c['minutes']}min",
+            f"# settings: {c['resolution']}{' (%dx%d)' % self.out_size if self.out_size else ''} {c['fps']}fps {c['quality']} buffer={c['minutes']}min",
             f"# samples: {len(rows)} (one per {STATS_INTERVAL:g}s)",
             f"# recorder fps: min {stat('rec_fps', min, '{:.0f}')} avg {stat('rec_fps', lambda v: sum(v)/len(v))}",
             f"# encoder fps: min {stat('enc_fps', min, '{:.0f}')} avg {stat('enc_fps', lambda v: sum(v)/len(v))}",

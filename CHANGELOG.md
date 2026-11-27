@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `install-arch.sh`: one-step install for Arch-based systems (recorder from pacman, plugin from the latest release); `--bundled` builds the recorder for older NVIDIA drivers.
 
 ### Changed
+- Resolution is now relative to the screen: new **Native** and **720p** options, the 1440p and 1080p
+  options never upscale, and the aspect ratio is kept. Previously 2560x1440 and 1920x1080 were fixed,
+  so a smaller screen was upscaled.
+- Bitrate is scaled by pixel count instead of a fixed 0.6 factor at 1080p (1080p now uses 56 %).
+- Frame rate options are 30, 60 and 120 (was 30 and 60).
+- Clip titles are also found for `~/.steam/steam` and Flatpak Steam installs.
 - The plugin uses the system `gpu-screen-recorder` when no bundled build exists in `~/.local/gsr`.
 
 ## [1.1.0] - 2026-11-27

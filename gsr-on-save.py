@@ -29,13 +29,21 @@ def running_appid():
 
 
 def library_dirs():
-    dirs = [f"{HOME}/.local/share/Steam/steamapps"]
-    try:
-        txt = open(f"{HOME}/.local/share/Steam/steamapps/libraryfolders.vdf").read()
-        dirs += [os.path.join(p, "steamapps") for p in re.findall(r'"path"\s+"([^"]+)"', txt)]
-    except OSError:
-        pass
-    return dirs
+    # native Steam, the ~/.steam symlink, and the Flatpak install
+    roots = [f"{HOME}/.local/share/Steam", f"{HOME}/.steam/steam",
+             f"{HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam"]
+    dirs = []
+    for root in roots:
+        apps = os.path.join(root, "steamapps")
+        if not os.path.isdir(apps):
+            continue
+        dirs.append(apps)
+        try:
+            txt = open(os.path.join(apps, "libraryfolders.vdf")).read()
+            dirs += [os.path.join(p, "steamapps") for p in re.findall(r'"path"\s+"([^"]+)"', txt)]
+        except OSError:
+            pass
+    return list(dict.fromkeys(dirs))
 
 
 def game_title(appid):

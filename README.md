@@ -44,6 +44,19 @@ sudo sh install.sh                            # copies the plugin, restarts Deck
 ```
 Restart Gaming Mode, open Quick Access, pick the camera icon.
 
+## Resolution, frame rate and other hardware
+- The recording size is worked out from your screen, not fixed. The **Resolution** options are
+  Native, 1440p, 1080p and 720p. They are a maximum: the plugin never upscales, so on a 720p screen
+  every option records at 720p. The aspect ratio is kept (16:10 and ultrawide screens work).
+- Bitrate follows the pixel count. The presets are for 1440p; 1080p uses 56 %, 720p about 25 %, with a
+  2 Mbps floor.
+- **Frame rate** can be 30, 60 or 120. It cannot exceed what the game and display produce, so choose
+  a value at or below your display's refresh rate.
+- Only the first screen the recorder lists is captured. In Gaming Mode there is one (gamescope).
+- Needs `pw-play` (PipeWire) for the sounds. Stats use NVIDIA's NVML; on AMD or Intel the stats are
+  skipped and the recorder uses its own hardware encoder, but this is untested.
+- Game titles are read from native Steam, `~/.steam/steam` and Flatpak Steam library folders.
+
 ## Notes
 - It records the **whole screen** (Steam UI, menus, Decky toasts), not just the game.
 - The buffer lives in RAM (about 1.8 GB for 15 min at High). **Stop buffer discards it**; use
