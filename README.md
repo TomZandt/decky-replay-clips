@@ -1,5 +1,9 @@
 # Replay Clips (Decky plugin)
 
+![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)
+![Release](https://img.shields.io/github/v/release/TomZandt/decky-replay-clips)
+![Platform: Linux](https://img.shields.io/badge/platform-Linux-informational)
+
 An always-on replay recorder for Gaming Mode. Press a button to save the last few minutes of gameplay as
 a video file. It uses [gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) and is
 controlled from the Quick Access menu. It was built for NVIDIA setups where Steam's own Game Recording is
@@ -8,12 +12,16 @@ slow or broken.
 Think of it as a dashcam for your games: it keeps recording over the last N minutes, and you only keep
 the stretch you save.
 
+Replay Clips is free to use, and it is built and maintained by one person. If it saves you a great clip, or you would like to see it keep improving, a small donation genuinely helps me keep working on it. Never expected, always appreciated.
+
+<a href="https://www.buymeacoffee.com/tomzandtvalentine"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=tomzandtvalentine&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="48"></a>
+
 ## What has been tested
 Verified on **Arch-based Omarchy with a GTX 1070 Ti** (legacy 580xx driver), in Gaming Mode on gamescope
 3.17.0: 1440p60 H.264 clips while the game stayed at 120 fps (GPU about 38 %, NVENC about 8 %).
 
-Added in 1.2.0 and **not yet confirmed in Gaming Mode:** starting with a game, the reorganised panel, the
-confirmations and the clips list.
+Also confirmed in Gaming Mode on a controller (1.2.0): starting with a game, the reorganised panel, the
+confirmations, the clips list and clip delete.
 
 **Not tested:** Steam Deck / SteamOS, AMD and Intel GPUs, HDR, several screens, Flatpak Steam, and the
 installers on a clean machine. They may work; nobody has checked. Details are in
@@ -156,6 +164,10 @@ BSD 3-Clause, see [LICENSE](LICENSE). Third-party software keeps its own license
 
 - [Decision records](docs/adr/README.md): why it is built this way
 - [Troubleshooting](docs/troubleshooting.md)
+
+## Support
+
+If Replay Clips earns its place in your Gaming Mode setup, please consider [supporting its development on Buy Me a Coffee](https://www.buymeacoffee.com/tomzandtvalentine): it is what lets one person keep building it.
 
 ## Contributing and versions
 

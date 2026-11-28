@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Buy Me a Coffee link in the README and a GitHub Sponsor button (`.github/FUNDING.yml`).
+- License, release and platform badges in the README.
+
 ## [1.2.0] - 2026-11-27
 
 ### Added
