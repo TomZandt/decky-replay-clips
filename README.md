@@ -34,6 +34,9 @@ stay on your machine in `~/Videos/Replays`. Nothing is uploaded.
 
 ## Install
 
+> **Availability:** Replay Clips is **not yet on the AUR and not yet in the Decky plugin store**. For now, install it
+> with the script or the zip from GitHub Releases below.
+
 ### Arch, Omarchy, CachyOS and other Arch-based systems
 You need Gaming Mode (gamescope) and [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader)
 (AUR: `decky-loader`; the official prebuilt binary crashes on CPUs without AVX2).
@@ -47,8 +50,8 @@ is attached to each release and installs that same release. Read it first if you
 **Older NVIDIA cards** (for example the legacy 580xx driver, GTX 10 series): if recording fails with an
 NVENC version error, run the script with `--bundled`. It builds a recorder with its own FFmpeg.
 
-### Arch package (AUR)
-Once published: `omarchy pkg aur add decky-replay-clips` on Omarchy, or `yay -S decky-replay-clips`, then
+### Arch package (AUR) - not published yet
+The package files are ready but it is **not on the AUR yet**, so these commands will not work today. Once published: `omarchy pkg aur add decky-replay-clips` on Omarchy, or `yay -S decky-replay-clips`, then
 run `decky-replay-clips-setup` once as your own user. Run it again after each update. The package files
 are in [packaging/arch](packaging/arch).
 
@@ -58,8 +61,8 @@ In Decky: Settings, Developer, turn on developer mode, then "Install plugin from
 You also need `gpu-screen-recorder` installed, and PipeWire (`pw-play`) for the sounds. This route follows
 Decky's own developer feature and has not been tried with this plugin.
 
-### Decky plugin store
-Not listed yet.
+### Decky plugin store - not listed yet
+It is **not in the store yet**, so it will not appear when you browse the store in Decky.
 
 After installing, restart Gaming Mode, open Quick Access and pick the camera icon.
 
